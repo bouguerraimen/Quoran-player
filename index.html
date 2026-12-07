@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quoran Player</title>
+    <link rel="stylesheet" href="style.css">
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="quoran-player">
+            
+           <img src="media/quoran.png" class="song-img" id="cover">
+           <h1 id="title">سورة الإخلاص</h1>
+           <p id="artist">الشّيخ مشاري العفّاسي</p>
+            <audio controls id="song"></audio>
+                <source  src="media/سورة الاخلاص - الشيخ مشاري العفاسي.mp3" type="audio/mpeg">
+            </audio>
+            <input type="range" value="0" id="progress">
+            <div class="controls">
+                <div onclick="prevSong()"><i class="fa-solid fa-backward"></i></div>
+                <div onclick="playPause()"><i class="fa-solid fa-play" id="ctrlIcon"></i></div>
+                <div onclick="nextSong()"><i class="fa-solid fa-forward"></i></div>
+                
+            </div>
+        </div>
+    </div>
+    <script>
+const songs = [
+    {
+        title: "سورة الفاتحة",
+        artist: "الشّيخ مشاري العفّاسي",
+        src: "media/fatha.mp3",
+        cover: "media/quoran.png"
+    },
+    {
+        title: "سورة عبس",
+        artist: "الشّيخ مشاري العفّاسي",
+        src: "media/3abasa.mp3",
+        cover: "media/quoran.png"
+    },
+    {
+        title: "سورة الأعلى",
+        artist: "الشّيخ مشاري العفّاسي",
+        src: "media/a3la.mp3",
+        cover: "media/quoran.png"
+    },
+    {
+        title: "سورة الفجر",
+        artist: "الشّيخ مشاري العفّاسي",
+        src: "media/fajr.mp3",
+        cover: "media/quoran.png"
+    },
+    {
+        title: "سورة الشّمس",
+        artist: "الشّيخ مشاري العفّاسي",
+        src: "media/chams.mp3",
+        cover: "media/quoran.png"
+    },
+    {
+        title: "سورة الضّحى",
+        artist: "الشّيخ مشاري العفّاسي",
+        src: "media/dhouha.mp3",
+        cover: "media/quoran.png"
+    },
+    {
+        title: "سورة الشّرح",
+        artist: "الشّيخ مشاري العفّاسي",
+        src: "media/charh.mp3",
+        cover: "media/quoran.png"
+    },
+    {
+        title: "سورة التّين",
+        artist: "الشّيخ مشاري العفّاسي",
+        src: "media/tin.mp3",
+        cover: "media/quoran.png"
+    },
+    {
+        title: "سورة العلق",
+        artist: "الشّيخ مشاري العفّاسي",
+        src: "media/alaq.mp3",
+        cover: "media/quoran.png"
+    },
+    {
+        title: "سورة العاديات",
+        artist: "الشّيخ مشاري العفّاسي",
+        src: "media/3adiyet.mp3",
+        cover: "media/quoran.png"
+    },
+    {
+        title: "سورة القارعة",
+        artist: "الشّيخ مشاري العفّاسي",
+        src: "media/quar3a.mp3",
+        cover: "media/quoran.png"
+    },
+    {
+        title: "سورة التّكاثر",
+        artist: "الشّيخ مشاري العفّاسي",
+        src: "media/takathor.mp3",
+        cover: "media/quoran.png"
+    },
+    {
+        title: "سورة العصر",
+        artist: "الشّيخ مشاري العفّاسي",
+        src: "media/3aser.mp3",
+        cover: "media/quoran.png"
+    },
+    {
+        title: "سورة الفيل",
+        artist: "الشّيخ مشاري العفّاسي",
+        src: "media/fil.mp3",
+        cover: "media/quoran.png"
+    },
+    {
+        title: "سورة قريش",
+        artist: "الشّيخ مشاري العفّاسي",
+        src: "media/quoraich.mp3",
+        cover: "media/quoran.png"
+    },
+    {
+        title: "سورة الماعون",
+        artist: "الشّيخ مشاري العفّاسي",
+        src: "media/ma3oun.mp3",
+        cover: "media/quoran.png"
+    },
+    {
+        title: "سورة الكافرون",
+        artist: "الشّيخ مشاري العفّاسي",
+        src: "media/kafiroun.mp3",
+        cover: "media/quoran.png"
+    },
+    {
+        title: "سورة المسد",
+        artist: "الشّيخ مشاري العفّاسي",
+        src: "media/masad.mp3",
+        cover: "media/quoran.png"
+    },
+    {
+        title: "سورة الإخلاص",
+        artist: "الشّيخ مشاري العفّاسي",
+        src: "media/ikhlass.mp3",
+        cover: "media/quoran.png"
+    },
+    {
+        title: "سورة الفلق",
+        artist: "الشّيخ مشاري العفّاسي",
+        src: "media/falaq.mp3",
+        cover: "media/quoran.png"
+    },
+    {
+        title: "سورة الناس",
+        artist: "الشّيخ مشاري العفّاسي",
+        src: "media/nass.mp3",
+        cover: "media/quoran.png"
+    }
+];
+
+let index = 0;
+
+const song = document.getElementById("song");
+const progress = document.getElementById("progress");
+const ctrlIcon = document.getElementById("ctrlIcon");
+const title = document.getElementById("title");
+const artist = document.getElementById("artist");
+const cover = document.getElementById("cover");
+
+function loadSong(i) {
+    const s = songs[i];
+    title.textContent = s.title;
+    artist.textContent = s.artist;
+    cover.src = s.cover;
+    song.src = s.src;
+    progress.value = 0;
+}
+
+function setIcon(playing) {
+    ctrlIcon.classList.toggle("fa-pause", playing);
+    ctrlIcon.classList.toggle("fa-play", !playing);
+}
+
+function playPause() {
+    if (song.paused) {
+        song.play();
+    } else {
+        song.pause();
+    }
+}
+
+function nextSong() {
+    index = (index + 1) % songs.length;
+    loadSong(index);
+    song.play();
+}
+
+function prevSong() {
+    index = (index - 1 + songs.length) % songs.length;
+    loadSong(index);
+    song.play();
+}
+
+// L'icône suit l'état réel de l'audio
+song.onplay  = () => setIcon(true);
+song.onpause = () => setIcon(false);
+
+// Passe automatiquement à la suivante à la fin
+song.onended = nextSong;
+
+song.onloadedmetadata = () => {
+    progress.max = song.duration;
+};
+
+song.ontimeupdate = () => {
+    progress.value = song.currentTime;
+};
+
+progress.oninput = () => {
+    song.currentTime = progress.value;
+};
+
+loadSong(index);
+</script>
+</body>
+</html>
